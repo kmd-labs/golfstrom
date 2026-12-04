@@ -2,7 +2,7 @@
   "source": "Open-Meteo.com & NOAA OISST v2.1",
   "sourceUrl": "https://open-meteo.com/",
   "sstSourceUrl": "https://www.ncei.noaa.gov/products/optimum-interpolation-sst",
-  "fetchedAt": "2026-12-03T05:00:27.528Z",
+  "fetchedAt": "2026-12-04T05:57:15.716Z",
   "grid": {
     "step": 0.5,
     "nLat": 360,
@@ -380,9 +380,9 @@
     {
       "index": 51,
       "id": "now",
-      "date": "2026-11-28",
+      "date": "2026-12-02",
       "s": 1.4,
-      "nino34": 3.6,
+      "nino34": 3.7,
       "now": true
     }
   ],
