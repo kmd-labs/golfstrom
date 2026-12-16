@@ -67,7 +67,6 @@ export interface Dict {
   // Top HUD & Navigation
   changeLanguage: string;
   chooseView: string;
-  viewPrimary: string;
   viewGlobeDayNight: string;
   viewGlobeNight: string;
   viewSecondary: string;

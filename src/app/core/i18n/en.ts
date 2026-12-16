@@ -20,7 +20,6 @@ export const EN: Dict = {
   // Top HUD & Navigation
   changeLanguage: 'Language',
   chooseView: 'View',
-  viewPrimary: '3D Globe',
   viewGlobeDayNight: 'Globe · Day/night',
   viewGlobeNight: 'Globe · Night',
   viewSecondary: 'Thermal Cross-Section (City Pairs)',

@@ -20,7 +20,6 @@ export const PL: Dict = {
   // Top HUD & Navigation
   changeLanguage: 'Język',
   chooseView: 'Widok',
-  viewPrimary: 'Globus 3D',
   viewGlobeDayNight: 'Globus · Dzień/noc',
   viewGlobeNight: 'Globus · Noc',
   viewSecondary: 'Przekrój termiczny (Pary miast)',
