@@ -344,6 +344,7 @@ export class GlobeComponent implements AfterViewInit, OnDestroy {
           float t = clamp(d / 0.4938, 0.0, 1.0);
           float a = pow(t, uPower) * uOpacity;
           gl_FragColor = vec4(c, a);
+          #include <colorspace_fragment>
         }
       `,
       side: THREE.BackSide,
@@ -439,7 +440,18 @@ export class GlobeComponent implements AfterViewInit, OnDestroy {
     this.recolorSstTexture(this.state.month(), this.state.sstMode());
 
     const globeMat = new THREE.MeshBasicMaterial({ map: this.sstTex });
+    // Limb/Fresnel and colorspace handling inspired by Seismoscope-View (MIT, https://github.com/loopfreeltd/Seismoscope-View)
     globeMat.onBeforeCompile = shader => {
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vLimbN;\nvarying vec3 vLimbV;')
+        .replace(
+          '#include <project_vertex>',
+          '#include <project_vertex>\nvLimbN = normalize(normalMatrix * normal);\nvLimbV = normalize(-mvPosition.xyz);'
+        );
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <common>',
+        '#include <common>\nvarying vec3 vLimbN;\nvarying vec3 vLimbV;'
+      );
       shader.fragmentShader = shader.fragmentShader.replace(
         '#include <map_fragment>',
         `
@@ -450,6 +462,7 @@ export class GlobeComponent implements AfterViewInit, OnDestroy {
           sampledDiffuseColor += texture2D(map, vMapUv + vec2(0.0, texel.y)) * 0.15;
           sampledDiffuseColor += texture2D(map, vMapUv - vec2(0.0, texel.y)) * 0.15;
           diffuseColor *= sampledDiffuseColor;
+          diffuseColor.rgb *= 1.0 - 0.15 * pow(1.0 - clamp(dot(normalize(vLimbN), normalize(vLimbV)), 0.0, 1.0), 3.0);
         `
       );
     };
@@ -639,6 +652,7 @@ export class GlobeComponent implements AfterViewInit, OnDestroy {
 
     this.landTex = new THREE.CanvasTexture(this.landCanvas);
     this.landTex.colorSpace = THREE.SRGBColorSpace;
+    this.landTex.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
 
     this.landMat = new THREE.MeshLambertMaterial({
       map: this.landTex,
