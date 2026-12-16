@@ -21,6 +21,8 @@ export const EN: Dict = {
   changeLanguage: 'Language',
   chooseView: 'View',
   viewPrimary: '3D Globe',
+  viewGlobeDayNight: 'Globe · Day/night',
+  viewGlobeNight: 'Globe · Night',
   viewSecondary: 'Thermal Cross-Section (City Pairs)',
   stageAriaLabel: 'Golfstrom Visualization',
   aboutUs: 'About us',
@@ -311,6 +313,17 @@ export const EN: Dict = {
       url: 'https://power.larc.nasa.gov/',
       license: 'Open Access / NASA',
       desc: 'NASA Prediction of Worldwide Energy Resources, supplying continuous daily solar and meteorological parameters for surface climate studies.'
+    },
+    {
+      name: 'NASA Blue Marble & Black Marble imagery',
+      url: 'https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/',
+      license: 'Public Domain (NASA)',
+      desc: 'Globe imagery: Blue Marble Next Generation (December 2004 composite, NASA Earth Observatory) for daylight and Black Marble 2016 city lights (NASA Earth Observatory / NOAA NGDC). Earth and atmosphere shaders adapted from Seismoscope-View (MIT, Copyright (c) 2026 Seismoscope Contributors).',
+      products: [
+        { name: 'Blue Marble: Next Generation – NASA Earth Observatory', url: 'https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/' },
+        { name: 'Earth at Night – Black Marble 2016, NASA Earth Observatory / NOAA NGDC', url: 'https://earthobservatory.nasa.gov/features/NightLights' },
+        { name: 'Seismoscope-View – Earth/atmosphere shaders (MIT)', url: 'https://github.com/loopfreeltd/Seismoscope-View' }
+      ]
     }
   ],
   methodology: {

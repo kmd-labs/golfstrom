@@ -21,6 +21,8 @@ export const PL: Dict = {
   changeLanguage: 'Język',
   chooseView: 'Widok',
   viewPrimary: 'Globus 3D',
+  viewGlobeDayNight: 'Globus · Dzień/noc',
+  viewGlobeNight: 'Globus · Noc',
   viewSecondary: 'Przekrój termiczny (Pary miast)',
   stageAriaLabel: 'Wizualizacja Golfstrom',
   aboutUs: 'O nas',
@@ -311,6 +313,17 @@ export const PL: Dict = {
       url: 'https://power.larc.nasa.gov/',
       license: 'Open Access / NASA',
       desc: 'Program NASA POWER dostarczający dobowe pomiary meteorologiczne i promieniowania słonecznego do badań dynamiki klimatycznej powierzchni Ziemi.'
+    },
+    {
+      name: 'Zobrazowania NASA Blue Marble i Black Marble',
+      url: 'https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/',
+      license: 'Domena publiczna (NASA)',
+      desc: 'Obrazy globu: Blue Marble Next Generation (kompozyt z grudnia 2004, NASA Earth Observatory) w dzień oraz światła miast Black Marble 2016 (NASA Earth Observatory / NOAA NGDC). Shadery Ziemi i atmosfery zaadaptowane z Seismoscope-View (MIT, Copyright (c) 2026 Seismoscope Contributors).',
+      products: [
+        { name: 'Blue Marble: Next Generation – NASA Earth Observatory', url: 'https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/' },
+        { name: 'Ziemia nocą – Black Marble 2016, NASA Earth Observatory / NOAA NGDC', url: 'https://earthobservatory.nasa.gov/features/NightLights' },
+        { name: 'Seismoscope-View – shadery Ziemi i atmosfery (MIT)', url: 'https://github.com/loopfreeltd/Seismoscope-View' }
+      ]
     }
   ],
   methodology: {

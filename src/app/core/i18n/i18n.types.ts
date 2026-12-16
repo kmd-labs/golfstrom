@@ -68,6 +68,8 @@ export interface Dict {
   changeLanguage: string;
   chooseView: string;
   viewPrimary: string;
+  viewGlobeDayNight: string;
+  viewGlobeNight: string;
   viewSecondary: string;
   stageAriaLabel: string;
   aboutUs: string;
