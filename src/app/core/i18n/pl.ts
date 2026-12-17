@@ -20,8 +20,7 @@ export const PL: Dict = {
   // Top HUD & Navigation
   changeLanguage: 'Język',
   chooseView: 'Widok',
-  viewGlobeDayNight: 'Globus · Dzień/noc',
-  viewGlobeNight: 'Globus · Noc',
+  viewPrimary: 'Globus 3D',
   viewSecondary: 'Przekrój termiczny (Pary miast)',
   stageAriaLabel: 'Wizualizacja Golfstrom',
   aboutUs: 'O nas',

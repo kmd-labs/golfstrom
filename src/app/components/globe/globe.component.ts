@@ -110,6 +110,8 @@ export class GlobeComponent implements AfterViewInit, OnDestroy {
   private earthTextures: THREE.Texture[] = [];
   private waterMaskTex?: THREE.CanvasTexture;
   private modeMix = 1;
+  private targetMix = 1;
+  private readonly tmpV = new THREE.Vector3();
   private readonly sunDir = new THREE.Vector3(0.68, 0.34, 0.65).normalize();
   // View-space direction of the night-mode rim crescent (Seismoscope-View)
   private readonly rimViewDir = new THREE.Vector3(0.55, 0.74, 0.36).normalize();
@@ -175,7 +177,7 @@ export class GlobeComponent implements AfterViewInit, OnDestroy {
   private readonly toCam = new THREE.Vector3();
 
   constructor() {
-    this.modeMix = this.state.globeLook() === 'night' ? 0 : 1;
+    this.targetMix = this.modeMix = this.theme.isDark() ? 0 : 1;
 
     effect(() => {
       // Dynamically highlight active city pair and update pin opacities
@@ -210,6 +212,7 @@ export class GlobeComponent implements AfterViewInit, OnDestroy {
     effect(() => {
       // Update WebGL scene colors, LUTs, and land/SST textures when theme mode changes
       this.theme.mode();
+      this.targetMix = this.theme.isDark() ? 0 : 1;
       this.math.refreshLutsFromTokens();
       if (this.scene) {
         this.scene.background = new THREE.Color(this.theme.getTokenColor('globe-bg', '#f5f7fb'));
@@ -345,29 +348,24 @@ export class GlobeComponent implements AfterViewInit, OnDestroy {
   private initGlowAndBokeh() {
     const R = this.math.R;
     const shared = () => ({
-      uSunDir: { value: this.sunDir },
       uRimViewDir: { value: this.rimViewDir },
       uModeMix: { value: this.modeMix }
     });
     const vertexShader = `
       varying vec3 vNormalView;
       varying vec3 vViewDir;
-      varying vec3 vWorldNormal;
       void main() {
         vNormalView = normalize(normalMatrix * normal);
-        vWorldNormal = normalize(mat3(modelMatrix) * normal);
         vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
         vViewDir = normalize(-mvPos.xyz);
         gl_Position = projectionMatrix * mvPos;
       }
     `;
     const head = `
-      uniform vec3 uSunDir;
       uniform vec3 uRimViewDir;
       uniform float uModeMix;
       varying vec3 vNormalView;
       varying vec3 vViewDir;
-      varying vec3 vWorldNormal;
     `;
 
     this.innerAtmoMat = new THREE.ShaderMaterial({
@@ -383,10 +381,9 @@ export class GlobeComponent implements AfterViewInit, OnDestroy {
           vec3 nightCol = mix(vec3(0.01, 0.48, 0.78), vec3(0.10, 0.94, 1.0), nightCrescent * 0.85 + sharpRim * 0.35);
           float nightAlpha = sharpRim * (0.44 + nightCrescent * 0.95) + softRim * nightCrescent * 0.16;
 
-          float sunDot = dot(normalize(vWorldNormal), normalize(uSunDir));
-          float dayWeight = smoothstep(-0.35, 0.48, sunDot);
-          vec3 dayCol = mix(vec3(0.14, 0.42, 0.88), vec3(0.45, 0.78, 1.0), dayWeight);
-          float dayAlpha = sharpRim * (0.10 + dayWeight * 0.80) + softRim * dayWeight * 0.18;
+          // faint limb rim only, so the SST layer is not tinted away from the edge
+          vec3 dayCol = vec3(0.45, 0.78, 1.0);
+          float dayAlpha = sharpRim * 0.35;
 
           vec3 col = mix(nightCol, dayCol, uModeMix);
           float alpha = mix(nightAlpha, dayAlpha, uModeMix);
@@ -416,10 +413,8 @@ export class GlobeComponent implements AfterViewInit, OnDestroy {
           vec3 nightCol = mix(vec3(0.02, 0.38, 0.72), vec3(0.0, 0.9, 1.0), nightCrescent);
           float nightAlpha = glow * (0.34 + nightCrescent * 0.85);
 
-          float sunDot = dot(normalize(vWorldNormal), normalize(uSunDir));
-          float dayWeight = smoothstep(-0.4, 0.55, sunDot);
-          vec3 dayCol = mix(vec3(0.08, 0.28, 0.72), vec3(0.32, 0.72, 1.0), dayWeight);
-          float dayAlpha = glow * (0.14 + dayWeight * 0.85);
+          vec3 dayCol = vec3(0.32, 0.72, 1.0);
+          float dayAlpha = glow * 0.9;
 
           vec3 col = mix(nightCol, dayCol, uModeMix);
           float alpha = mix(nightAlpha, dayAlpha, uModeMix);
@@ -541,7 +536,7 @@ export class GlobeComponent implements AfterViewInit, OnDestroy {
         uNormalMap: { value: flatNormal },
         uWaterMask: { value: placeholderNight },
         uSstMap: { value: this.sstTex },
-        uSstOpacity: { value: 0.75 },
+        uSstOpacity: { value: 1.0 },
         uSunDir: { value: this.sunDir },
         uRimViewDir: { value: this.rimViewDir },
         uModeMix: { value: this.modeMix },
@@ -612,8 +607,6 @@ export class GlobeComponent implements AfterViewInit, OnDestroy {
           float waterMask = texture2D(uWaterMask, vUv).r;
           vec3 sst = sampleSst(vUv);
           float sstMix = waterMask * uSstOpacity;
-          // SST replaces the ocean albedo; shading below is shared with the base map
-          vec3 dayAlbedo = mix(dayTex, sst, sstMix);
 
           // MODE A (uModeMix = 0): Black Marble night orbital Earth
           float viewNdv = clamp(dot(normalize(vViewNormal), normalize(vViewDir)), 0.0, 1.0);
@@ -632,32 +625,21 @@ export class GlobeComponent implements AfterViewInit, OnDestroy {
           boostedLights += vec3(1.0, 0.9, 0.68) * smoothstep(0.4, 0.92, cityLuma) * 0.65;
           float cityMask = smoothstep(0.028, 0.12, cityLuma) * (1.0 - waterMask * 0.85);
           vec3 nightFinal = nightBase + boostedLights * cityMask;
-          vec3 nightSst = sst * (0.30 + 0.50 * nightCrescent) * nightRelief + vec3(0.04, 0.24, 0.54) * nightRimLight * 0.5;
-          nightFinal = mix(nightFinal, nightSst, sstMix);
 
-          // MODE B (uModeMix = 1): real day-night terminator
-          float sunDotGeom = dot(N, sunDir);
+          // MODE B (uModeMix = 1): evenly sunlit day with relief, ocean glint and limb rim
           float diffuse = max(dot(perturbedN, sunDir), 0.0);
-          float dayFactor = smoothstep(-0.14, 0.18, sunDotGeom);
-
-          vec3 sunlitSurface = dayAlbedo * (0.14 + diffuse * 1.15);
+          vec3 dayFinal = dayTex * (0.45 + diffuse * 0.85);
 
           vec3 H = normalize(sunDir + V);
-          float specAngle = max(dot(perturbedN, H), 0.0);
-          float oceanSpec = pow(specAngle, 52.0) * waterMask * smoothstep(0.0, 0.25, sunDotGeom);
-          sunlitSurface += vec3(0.94, 0.97, 1.0) * oceanSpec * 0.30;
+          float oceanSpec = pow(max(dot(perturbedN, H), 0.0), 52.0) * waterMask;
+          dayFinal += vec3(0.94, 0.97, 1.0) * oceanSpec * 0.30;
 
-          float limbFactor = pow(1.0 - viewNdv, 3.2) * dayFactor;
-          sunlitSurface = mix(sunlitSurface, vec3(0.28, 0.60, 0.98), limbFactor * 0.38);
+          float limbFactor = pow(1.0 - viewNdv, 3.2);
+          dayFinal = mix(dayFinal, vec3(0.28, 0.60, 0.98), limbFactor * 0.38);
 
-          float terminatorBand = exp(-pow((sunDotGeom + 0.02) / 0.10, 2.0));
-          float dayLuma = dot(dayAlbedo, vec3(0.299, 0.587, 0.114));
-          vec3 twilightTint = vec3(0.96, 0.42, 0.16) * terminatorBand * 0.18 * (0.6 + dayLuma * 0.6);
-
-          vec3 darkHemisphere = dayAlbedo * vec3(0.03, 0.055, 0.12) + boostedLights * cityMask * 1.2;
-          vec3 dayNightFinal = mix(darkHemisphere, sunlitSurface, dayFactor) + twilightTint;
-
-          gl_FragColor = vec4(mix(nightFinal, dayNightFinal, uModeMix), 1.0);
+          // SST is composited last and stays unlit so its colors match the legend
+          vec3 lit = mix(nightFinal, dayFinal, uModeMix);
+          gl_FragColor = vec4(mix(lit, sst, sstMix), 1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }
@@ -724,13 +706,13 @@ export class GlobeComponent implements AfterViewInit, OnDestroy {
     this.earthMat.uniforms['uWaterMask'].value = tex;
   }
 
-  /** Subsolar point from the current UTC date/time (equation of time ignored, <= ~4 deg lon). */
+  /** Camera headlight, nudged toward the upper left so the visible hemisphere is evenly lit with soft relief. */
   private updateSunDir() {
-    const now = new Date();
-    const doy = (Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) - Date.UTC(now.getUTCFullYear(), 0, 0)) / 864e5;
-    const decl = -23.44 * Math.cos((2 * Math.PI * (doy + 10)) / 365);
-    const hours = now.getUTCHours() + now.getUTCMinutes() / 60 + now.getUTCSeconds() / 3600;
-    this.math.pos(-(hours - 12) * 15, decl, 1, this.sunDir);
+    const e = this.camera.matrixWorld.elements;
+    this.sunDir.copy(this.camera.position).normalize()
+      .addScaledVector(this.tmpV.set(e[0], e[1], e[2]), -0.35)
+      .addScaledVector(this.tmpV.set(e[4], e[5], e[6]), 0.35)
+      .normalize();
   }
 
   private clamp255(v: number): number {
@@ -1410,9 +1392,9 @@ export class GlobeComponent implements AfterViewInit, OnDestroy {
     const dt = Math.min((now - this.lastTime) / 1000, 0.05);
     this.lastTime = now;
 
-    // Sun follows real UTC time; ease uModeMix toward the selected look (0 = night lights, 1 = day/night)
+    // Headlight follows the camera; ease uModeMix toward the theme look (0 = night lights, 1 = day)
     this.updateSunDir();
-    const targetMix = this.state.globeLook() === 'night' ? 0 : 1;
+    const targetMix = this.targetMix;
     if (Math.abs(this.modeMix - targetMix) > 0.001) {
       this.modeMix = THREE.MathUtils.damp(this.modeMix, targetMix, 5.2, dt);
     } else {

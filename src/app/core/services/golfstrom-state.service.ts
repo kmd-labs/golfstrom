@@ -13,8 +13,6 @@ export class GolfstromStateService {
   readonly isPlaying = signal<boolean>(true);
   readonly playbackSpeed = signal<number>(1);
   readonly viewMode = signal<ViewMode>('globe');
-  /** Globe lighting look: real sun terminator or Black Marble night lights */
-  readonly globeLook = signal<'day-night' | 'night'>('day-night');
 
   /** Default view mode is Thermal Anomaly as requested */
   readonly sstMode = signal<SstMode>('anomaly');

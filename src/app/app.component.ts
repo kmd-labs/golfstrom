@@ -283,7 +283,7 @@ export class AppComponent implements OnInit {
   );
 
   readonly currentViewValue = computed<string>(() => {
-    if (this.state.viewMode() === 'globe') return `globe:${this.state.globeLook()}`;
+    if (this.state.viewMode() === 'globe') return 'globe';
     return `cross-section:${this.state.selectedPair().id}`;
   });
 
@@ -294,8 +294,7 @@ export class AppComponent implements OnInit {
   readonly viewOptions = computed<DropdownOption<string>[]>(() => {
     const t = this.i18n.t();
     const options: DropdownOption<string>[] = [
-      { value: 'globe:day-night', label: t.viewGlobeDayNight, icon: Globe },
-      { value: 'globe:night', label: t.viewGlobeNight, icon: Globe }
+      { value: 'globe', label: t.viewPrimary, icon: Globe }
     ];
     for (const p of LATITUDE_PAIRS) {
       const cityA = this.shortCityName((t as any)[p.cityAKey] || p.cityAKey);
@@ -315,11 +314,9 @@ export class AppComponent implements OnInit {
   );
 
   onViewChange(value: string) {
-    if (value.startsWith('globe')) {
-      const look = value === 'globe:night' ? 'night' : 'day-night';
-      this.state.globeLook.set(look);
+    if (value === 'globe') {
       this.state.setViewMode('globe');
-      this.analytics.track('view_changed', { view: 'globe', look });
+      this.analytics.track('view_changed', { view: 'globe' });
     } else if (value.startsWith('cross-section:')) {
       const id = value.split(':')[1];
       this.state.selectPairById(id);
