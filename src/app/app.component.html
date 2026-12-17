@@ -194,6 +194,10 @@
           <span class="dock__city-temp">{{ activeCity1TempFormatted() }}</span>
         </div>
 
+        <div class="dock__city-card dock__city-card--diff" [attr.aria-label]="t.cityTempDifference" [appTooltip]="t.cityTempDifference">
+          <span class="dock__city-temp">Δ {{ activeCityTempDiffFormatted() }}</span>
+        </div>
+
         <div class="dock__city-card dock__city-card--east">
           <span class="dock__city-name">{{ activeCity2Name() }}</span>
           <span class="dock__city-temp">{{ activeCity2TempFormatted() }}</span>

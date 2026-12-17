@@ -21,6 +21,7 @@ export const EN: Dict = {
   changeLanguage: 'Language',
   chooseView: 'View',
   viewPrimary: '3D Globe',
+  cityTempDifference: 'Air temperature difference between the two cities',
   viewSecondary: 'Thermal Cross-Section (City Pairs)',
   stageAriaLabel: 'Golfstrom Visualization',
   aboutUs: 'About us',

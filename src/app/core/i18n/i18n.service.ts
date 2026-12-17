@@ -58,7 +58,8 @@ export class I18nService {
     valueCelsius: number | null | undefined,
     mode: 'temp' | 'delta' = 'temp',
     showSign = mode === 'delta',
-    unitOverride?: TempUnit
+    unitOverride?: TempUnit,
+    minIntegerDigits = 1
   ): string {
     if (valueCelsius == null || !Number.isFinite(valueCelsius)) return '—';
     const unit = unitOverride ?? this.tempUnit();
@@ -69,6 +70,7 @@ export class I18nService {
       : valueCelsius;
 
     const formatted = new Intl.NumberFormat(locale, {
+      minimumIntegerDigits: minIntegerDigits,
       minimumFractionDigits: 1,
       maximumFractionDigits: 1
     }).format(Math.abs(converted));

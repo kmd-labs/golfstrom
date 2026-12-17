@@ -161,7 +161,7 @@ export class AppComponent implements OnInit {
     const p = this.state.selectedPair();
     const m = this.state.month();
     const val = this.sstData.sampleRealAir(p.lonA, p.lat, m);
-    return this.i18n.formatTemp(val, 'temp', true);
+    return this.i18n.formatTemp(val, 'temp', true, undefined, 2);
   });
 
   /** Monospace tabular real air temperature for City 2 (Europe) */
@@ -169,7 +169,16 @@ export class AppComponent implements OnInit {
     const p = this.state.selectedPair();
     const m = this.state.month();
     const val = this.sstData.sampleRealAir(p.lonB, p.lat, m);
-    return this.i18n.formatTemp(val, 'temp', true);
+    return this.i18n.formatTemp(val, 'temp', true, undefined, 2);
+  });
+
+  /** Signed air temperature difference City 2 − City 1 */
+  readonly activeCityTempDiffFormatted = computed(() => {
+    const p = this.state.selectedPair();
+    const m = this.state.month();
+    const a = this.sstData.sampleRealAir(p.lonA, p.lat, m);
+    const b = this.sstData.sampleRealAir(p.lonB, p.lat, m);
+    return this.i18n.formatTemp(a == null || b == null ? null : b - a, 'delta', true, undefined, 2);
   });
 
   readonly activePairName = computed(() => {
@@ -200,9 +209,9 @@ export class AppComponent implements OnInit {
   readonly sstTickMax = computed(() => this.i18n.formatTemp(35.0, 'temp', false));
 
   /**
-   * Dynamically calculates the timeline slider rail gradient based on real weather data.
-   * Samples thermal data across the 1-year timeline (keyframes) so that the warmest
-   * color peak dynamically tracks the real temperature maximum even as daily data rolls forward.
+   * Timeline rail gradient: the air temperature difference between the selected pair's
+   * two cities across the 1-year timeline. The bigger the gap, the warmer the color
+   * (normalized to this pair's smallest–largest gap of the year).
    */
   readonly dynamicTimelineGradient = computed<string>(() => {
     const isLoaded = this.sstData.isLoaded();
@@ -217,10 +226,10 @@ export class AppComponent implements OnInit {
       let temp: number;
 
       if (isLoaded) {
-        // Sample real Gulf Stream peak and regional air temperature
-        const sst = this.sstData.sampleRealSst(pair.gsLon, pair.lat, m);
-        const air = this.sstData.sampleRealAir(pair.lonB, pair.lat, m);
-        temp = sst !== null ? sst : (air !== null ? air : 15);
+        // Air temperature gap between the two cities (same as the Δ pill)
+        const a = this.sstData.sampleRealAir(pair.lonA, pair.lat, m);
+        const b = this.sstData.sampleRealAir(pair.lonB, pair.lat, m);
+        temp = a !== null && b !== null ? Math.abs(b - a) : 0;
       } else {
         // Analytical fallback before binary data loads
         const gsT = Math.sin((m - 3) * (Math.PI / 6));

@@ -21,6 +21,7 @@ export const PL: Dict = {
   changeLanguage: 'Język',
   chooseView: 'Widok',
   viewPrimary: 'Globus 3D',
+  cityTempDifference: 'Różnica temperatury powietrza między miastami',
   viewSecondary: 'Przekrój termiczny (Pary miast)',
   stageAriaLabel: 'Wizualizacja Golfstrom',
   aboutUs: 'O nas',

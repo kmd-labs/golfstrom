@@ -392,6 +392,10 @@
       margin-right: auto;
     }
 
+    &--diff .dock__city-temp {
+      min-width: 0;
+    }
+
     &--east {
       margin-left: auto;
       flex-direction: row-reverse;
